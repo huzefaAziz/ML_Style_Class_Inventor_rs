@@ -1,232 +1,131 @@
-# AI Class Inventor - Automatic Class Generation in Python
+# AI Class Inventor (Rust)
 
-This project demonstrates AI-like automatic class invention using Python metaprogramming. The system analyzes data patterns and dynamically creates appropriate classes with methods and validation.
+Rust implementation of AI-style automatic class invention from JSON-like sample data.
+The project analyzes input records, infers field structure, and creates runtime class
+definitions with validation and pattern-aware helper behavior.
 
-## 🎯 Features
+## Features
 
-### 1. **Basic Class Invention** (`ClassInventor`)
-- Analyzes data samples to infer field types
-- Identifies common and optional fields
-- Creates classes dynamically with appropriate attributes
-- Auto-generates `__init__`, `__repr__`, validation methods
+### 1) Basic Class Invention (`ClassInventor`)
+- Infers field types from `serde_json::Value`
+- Detects required/common fields across samples
+- Builds an `InventedClass` that can create validated instances
 
-### 2. **Pattern-Based Intelligence** (`PatternBasedInventor`)
-- Detects patterns in data (coordinates, timestamps, prices)
-- Automatically adds relevant methods based on patterns
-  - Location data → gets `distance_from_origin()`, `move()` methods
-  - Price data → gets `apply_discount()` method
-  - Timestamp data → gets temporal methods
+### 2) Pattern-Based Invention (`PatternBasedInventor`)
+- Detects common structural patterns:
+  - Coordinates (`x`, `y`) -> distance + move helpers
+  - Price fields (`price`, `cost`, `amount`) -> discount helper
+  - Time-like fields (`timestamp`, `time`, `date`) -> recency helper
+- Adds feature flags to generated classes
 
-### 3. **Class Hierarchies** (`InheritanceInventor`)
-- Creates base classes from common attributes
-- Generates specialized subclasses automatically
-- Maintains proper inheritance relationships
+### 3) Automatic Hierarchies (`InheritanceInventor`)
+- Builds a shared base shape from grouped datasets
+- Produces specialized class descriptors per group
+- Separates common and unique attributes
 
-### 4. **ML-Style Pattern Learning** (`MLStyleClassInventor`)
-- "Trains" on example data to learn patterns
-- Matches new data against learned patterns
-- Validates data against typical ranges
-- Provides warnings for outlier values
+### 4) ML-Style Pattern Learning (`MLStyleClassInventor`)
+- Trains on example class datasets
+- Uses Jaccard similarity to match new samples to learned patterns
+- Suggests class names from best learned match
+- Warns for numeric outliers outside learned ranges
 
-## 🚀 Quick Start
+## Project Structure
 
-### Basic Usage
+There are two Rust crates in this repository:
 
-```python
-from class_inventor import ClassInventor
+- `rust_class_inventor/` - Main demo + full implementation
+- `./` (root crate) - Minimal placeholder crate
 
-# Your data samples
-user_data = [
-    {'name': 'Alice', 'age': 30, 'email': 'alice@example.com'},
-    {'name': 'Bob', 'age': 25, 'email': 'bob@example.com'},
-]
+Main implementation files:
 
-# Invent a class!
-inventor = ClassInventor()
-UserClass = inventor.analyze_and_invent(user_data, "User")
+- `rust_class_inventor/src/class_inventor.rs`
+- `rust_class_inventor/src/ml_class_inventor.rs`
+- `rust_class_inventor/src/main.rs`
 
-# Create instances
-user = UserClass(name='Charlie', age=28, email='charlie@example.com')
-print(user)  # User_0(name='Charlie', age=28, email='charlie@example.com')
-```
+## Quick Start
 
-### Pattern-Based Class Creation
+### Requirements
+- Rust toolchain installed (`cargo`, `rustc`)
 
-```python
-from class_inventor import PatternBasedInventor
-
-# Location data with x, y coordinates
-location_data = [
-    {'x': 10, 'y': 20, 'name': 'Point A'},
-    {'x': 30, 'y': 40, 'name': 'Point B'},
-]
-
-# Creates class with automatic location methods
-inventor = PatternBasedInventor()
-LocationClass = inventor.analyze_and_invent(location_data, "Location")
-
-# Use the auto-generated methods!
-point = LocationClass(x=3, y=4, name='Origin')
-print(point.distance_from_origin())  # 5.0
-point.move(1, 1)
-print(point)  # Location_0(x=4, y=5, name='Origin')
-```
-
-### ML-Style Training and Invention
-
-```python
-from ml_class_inventor import MLStyleClassInventor
-
-inventor = MLStyleClassInventor()
-
-# Training phase - learn patterns
-training_data = [
-    {
-        'class_name': 'Vehicle',
-        'samples': [
-            {'make': 'Toyota', 'model': 'Camry', 'year': 2020, 'mileage': 15000},
-            {'make': 'Honda', 'model': 'Civic', 'year': 2019, 'mileage': 25000},
-        ]
-    }
-]
-inventor.train(training_data)
-
-# Invention phase - apply learned patterns
-new_vehicle_data = [
-    {'make': 'Tesla', 'model': 'Model 3', 'year': 2022, 'mileage': 5000},
-]
-
-VehicleClass = inventor.invent_class(new_vehicle_data)
-car = VehicleClass(make='Audi', model='A4', year=2023, mileage=3000)
-car.describe()  # Shows detailed information with validation
-```
-
-## 📋 How It Works
-
-### Type Inference
-```python
-# Analyzes samples to determine field types
-{'name': str, 'age': int, 'email': str}
-```
-
-### Pattern Detection
-```python
-# Detects patterns and adds appropriate methods
-has_coordinates (x, y) → adds distance_from_origin(), move()
-has_price → adds apply_discount()
-has_timestamp → adds temporal methods
-```
-
-### Dynamic Class Creation
-```python
-# Uses Python's type() to create classes at runtime
-new_class = type(
-    'ClassName',           # Class name
-    (BaseClass,),          # Base classes
-    {                      # Class attributes
-        '__init__': init_method,
-        'custom_method': method,
-    }
-)
-```
-
-### Validation
-```python
-# Auto-generated validation checks types and ranges
-is_valid, message = instance.validate()
-```
-
-## 🎨 Use Cases
-
-1. **Data Modeling**: Automatically generate data models from JSON/CSV files
-2. **API Responses**: Create classes for API response structures
-3. **Configuration**: Generate config classes from example configs
-4. **Testing**: Create mock objects from test data
-5. **Database ORMs**: Generate model classes from database schemas
-6. **Machine Learning**: Create data classes for ML pipeline outputs
-
-## 🔧 Advanced Features
-
-### Automatic Method Generation
-The system can generate appropriate methods based on detected patterns:
-
-```python
-# For coordinate data
-.distance_from_origin()
-.move(dx, dy)
-
-# For financial data
-.apply_discount(percentage)
-
-# For temporal data
-.is_recent(days)
-```
-
-### Range Validation
-Learns typical value ranges and warns about outliers:
-
-```python
-# Warns if value is outside 80-120% of learned range
-Warning: mileage=100000 is outside typical range [5000, 25000]
-```
-
-### Class Hierarchies
-Automatically creates inheritance relationships:
-
-```python
-BaseClass
-├── EmployeeClass (with salary, department)
-└── CustomerClass (with loyalty_points)
-```
-
-## 📊 Examples Included
-
-Run the demos to see the system in action:
+### Run the full demo crate
 
 ```bash
-python class_inventor.py        # Basic demos
-python ml_class_inventor.py     # ML-style learning demo
+cd rust_class_inventor
+cargo run
 ```
 
-## 🧠 Technical Details
+This runs:
+- Basic class invention demo
+- Pattern-based demo (coordinates + pricing)
+- Hierarchy generation demo
+- ML-style training/invention demo
 
-- Uses `type()` for dynamic class creation
-- Implements metaprogramming patterns
-- Type inference from sample data
-- Pattern matching using set operations (Jaccard similarity)
-- Automatic method injection
-- Runtime class modification
+### Build only
 
-## 🎓 Learning Points
+```bash
+cd rust_class_inventor
+cargo build
+```
 
-1. **Metaprogramming**: Creating classes at runtime
-2. **Type Inference**: Determining types from data
-3. **Pattern Recognition**: Detecting structure in data
-4. **Dynamic Attributes**: Using `setattr()` and `getattr()`
-5. **Inheritance**: Programmatic class hierarchies
-6. **Closures**: Methods that reference class creation context
+## Example API Usage (Rust)
 
-## 🚧 Limitations
+```rust
+use serde_json::{Map, Value};
+use rust_class_inventor::class_inventor::ClassInventor;
 
-- Simple type inference (no complex nested structures)
-- Pattern detection is rule-based, not truly ML
-- No persistence between sessions
-- Limited to basic Python types
+let mut inventor = ClassInventor::new();
+let samples: Vec<Map<String, Value>> = vec![
+    serde_json::from_value(serde_json::json!({"name":"Alice","age":30})).unwrap(),
+    serde_json::from_value(serde_json::json!({"name":"Bob","age":25})).unwrap(),
+];
 
-## 🔮 Future Enhancements
+let cls = inventor.analyze_and_invent(&samples, "User");
+let instance = cls.create_instance(
+    serde_json::from_value(serde_json::json!({"name":"Charlie","age":28})).unwrap()
+).unwrap();
 
-- [ ] Support for nested/complex types
-- [ ] JSON Schema generation
-- [ ] Database schema integration
-- [ ] True ML-based pattern recognition
-- [ ] Class versioning and migration
-- [ ] Automatic documentation generation
-- [ ] Type hints and static typing support
+println!("{}", instance.repr());
+println!("{:?}", instance.validate());
+```
 
-## 📝 License
+## How It Works
+
+### Type Inference
+- `infer_types()` scans all samples and collects observed `FieldType` values
+- If multiple types are seen for one field, that field becomes `FieldType::Any`
+
+### Pattern Detection
+- `detect_pattern()` checks field presence for predefined feature signatures
+- Features are stored on `InventedClass` and used by instance helpers
+
+### Instance Helpers
+- `distance_from_origin()` for coordinate-like records
+- `move_by(dx, dy)` for coordinate updates
+- `apply_discount(pct)` for price-like records
+- `is_recent(days)` placeholder for time-like records
+
+### ML-Style Matching
+- `train()` extracts:
+  - field-name sets
+  - naming conventions (`snake_case`, `camelCase`)
+  - numeric value ranges
+- `invent_class()` chooses best learned pattern using Jaccard score
+
+## Current Limitations
+
+- Rule-based pattern detection (not learned behavior generation)
+- Type inference is shallow (`serde_json::Value` categories)
+- No persistence of learned patterns between runs
+- Time-recency behavior is a placeholder
+
+## Future Improvements
+
+- Rich nested schema inference
+- Persist/restore learned patterns
+- Better timestamp parsing + true recency checks
+- Configurable feature detectors
+- Optional code generation (`struct` output) from discovered schemas
+
+## License
 
 Free to use and modify for any purpose.
-
----
-
-**Created with Python's metaprogramming capabilities** 🐍✨
